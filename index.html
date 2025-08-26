@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persistent Counter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f7f7f7;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #3f51b5;
+      color: white;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: bold;
+    }
+    .fab-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fab {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fab.add { background: #3f51b5; }
+    .fab.reset { background: #e53935; }
+    .spinner {
+      margin: auto;
+      border: 4px solid #ccc;
+      border-top: 4px solid #3f51b5;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>Persistent Counter</header>
+  <main id="content">
+    <div class="spinner"></div>
+  </main>
+  <div class="fab-container hidden" id="buttons">
+    <button class="fab add" id="increment">+</button>
+    <button class="fab reset" id="reset">&#10227;</button>
+  </div>
+
+  <script>
+    const COUNTER_KEY = 'counter';
+
+    const content = document.getElementById('content');
+    const buttons = document.getElementById('buttons');
+    const incrementBtn = document.getElementById('increment');
+    const resetBtn = document.getElementById('reset');
+
+    let counter = 0;
+
+    function showCounter() {
+      content.textContent = counter;
+    }
+
+    function loadCounter() {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const saved = localStorage.getItem(COUNTER_KEY);
+          counter = saved ? parseInt(saved, 10) : 0;
+          resolve();
+        }, 250); // simulate async load
+      });
+    }
+
+    async function init() {
+      await loadCounter();
+      showCounter();
+      buttons.classList.remove('hidden');
+    }
+
+    incrementBtn.addEventListener('click', () => {
+      counter++;
+      localStorage.setItem(COUNTER_KEY, counter);
+      showCounter();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      counter = 0;
+      localStorage.setItem(COUNTER_KEY, counter);
+      showCounter();
+    });
+
+    init();
+  </script>
+</body>
+</html>
